@@ -8,9 +8,10 @@ import java.util.List;
 
 @Entity
 @Table(name = "tournament")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 @Builder
 public class Tournament {
 
@@ -45,5 +46,9 @@ public class Tournament {
 
     public enum TournamentStatus {
         ANNOUNCED, REGISTRATION_OPEN, IN_PROGRESS, FINISHED
+    }
+
+    public Integer getTournamentId() {
+        return tournamentId;
     }
 }

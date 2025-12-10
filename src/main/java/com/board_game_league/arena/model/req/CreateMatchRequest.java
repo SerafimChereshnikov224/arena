@@ -15,10 +15,10 @@ public class CreateMatchRequest {
     private Integer player2Id;
 
     @NotNull(message = "Player 1 deck ID is required")
-    private Long player1DeckId;
+    private Integer player1DeckId;
 
     @NotNull(message = "Player 2 deck ID is required")
-    private Long player2DeckId;
+    private Integer player2DeckId;
 
     @NotNull(message = "Round number is required")
     private Integer roundNumber;

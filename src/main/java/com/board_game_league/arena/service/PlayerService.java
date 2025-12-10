@@ -1,10 +1,15 @@
 package com.board_game_league.arena.service;
 
 import com.board_game_league.arena.domain.Player;
+import com.board_game_league.arena.domain.TournamentRegistration;
 import com.board_game_league.arena.exception.ResourceNotFoundException;
+import com.board_game_league.arena.mapper.PlayerMapper;
+import com.board_game_league.arena.model.dto.PlayerDTO;
 import com.board_game_league.arena.model.req.CreatePlayerRequest;
 import com.board_game_league.arena.model.req.UpdatePlayerRequest;
 import com.board_game_league.arena.repo.PlayerRepository;
+import com.board_game_league.arena.repo.TournamentRegistrationRepository;
+import com.board_game_league.arena.repo.TournamentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,58 +22,21 @@ import java.util.List;
 public class PlayerService {
 
     private final PlayerRepository playerRepository;
+    private final TournamentRepository tournamentRepository;
+    private final TournamentRegistrationRepository tournamentRegistrationRepository;
+    private final PlayerMapper playerMapper;
 
-    public List<Player> getAllPlayers() {
-        return playerRepository.findAll();
+    public List<PlayerDTO> getAllPlayers() {
+        List<Player> players = playerRepository.findAll();
+        return players.stream().map(playerMapper::toResponse).toList();
     }
 
-    public Player getPlayerById(Integer playerId) {
-        return playerRepository.findById(playerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Player not found with id: " + playerId));
-    }
-
-    @Transactional
-    public Player createPlayer(CreatePlayerRequest request) {
-        if (playerRepository.existsByUsername(request.getUsername())) {
-            throw new com.mtg.arena.exception.PlayerException("Username '" + request.getUsername() + "' is already taken");
-        }
-
-        if (playerRepository.existsByEmail(request.getEmail())) {
-            throw new com.mtg.arena.exception.PlayerException("Email '" + request.getEmail() + "' is already registered");
-        }
-
-        Player player = Player.builder()
-                .username(request.getUsername())
-                .email(request.getEmail())
-                .eloRating(request.getEloRating())
-                .registeredAt(LocalDateTime.now())
-                .build();
-
-        return playerRepository.save(player);
-    }
-
-    @Transactional
-    public Player updatePlayer(Integer playerId, UpdatePlayerRequest request) {
-        Player player = getPlayerById(playerId);
-
-        if (request.getUsername() != null && !request.getUsername().equals(player.getUsername())) {
-            if (playerRepository.existsByUsername(request.getUsername())) {
-                throw new com.mtg.arena.exception.PlayerException("Username '" + request.getUsername() + "' is already taken");
-            }
-            player.setUsername(request.getUsername());
-        }
-
-        if (request.getEmail() != null && !request.getEmail().equals(player.getEmail())) {
-            if (playerRepository.existsByEmail(request.getEmail())) {
-                throw new com.mtg.arena.exception.PlayerException("Email '" + request.getEmail() + "' is already registered");
-            }
-            player.setEmail(request.getEmail());
-        }
-
-        if (request.getEloRating() != null) {
-            player.setEloRating(request.getEloRating());
-        }
-
-        return playerRepository.save(player);
+    public List<PlayerDTO> getAllByTournamentId(Integer tId) {
+        List<TournamentRegistration> tournamentRegistrations = tournamentRegistrationRepository
+                .findByTournament(tournamentRepository.findById(tId).orElseThrow());
+        return tournamentRegistrations.stream().map(TournamentRegistration::getPlayer)
+                .distinct()
+                .map(playerMapper::toResponse)
+                .toList();
     }
 }

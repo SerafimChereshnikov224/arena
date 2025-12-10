@@ -1,4 +1,4 @@
-package com.mtg.arena.exception;
+package com.board_game_league.arena.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

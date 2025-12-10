@@ -5,6 +5,9 @@ import com.board_game_league.arena.domain.Player;
 import com.board_game_league.arena.domain.Tournament;
 import com.board_game_league.arena.domain.TournamentRegistration;
 import com.board_game_league.arena.exception.ResourceNotFoundException;
+import com.board_game_league.arena.exception.TournamentException;
+import com.board_game_league.arena.mapper.TournamentMapper;
+import com.board_game_league.arena.model.dto.TournamentDTO;
 import com.board_game_league.arena.model.req.CreateTournamentRequest;
 import com.board_game_league.arena.model.req.TournamentRegistrationRequest;
 import com.board_game_league.arena.repo.DeckRepository;
@@ -23,27 +26,32 @@ import java.util.List;
 public class TournamentService {
 
     private final TournamentRepository tournamentRepository;
-    private final TournamentRegistrationRepository registrationRepository;
-    private final PlayerRepository playerRepository;
-    private final DeckRepository deckRepository;
+    private final TournamentMapper tournamentMapper;
 
-    public List<Tournament> getAllTournaments() {
-        return tournamentRepository.findAll();
+    public List<TournamentDTO> getAllTournaments() {
+        return tournamentRepository.findAll()
+                .stream()
+                .map(tournamentMapper::toResponse)
+                .toList();
     }
 
-    public List<Tournament> getTournamentsByStatus(Tournament.TournamentStatus status) {
-        return tournamentRepository.findByStatus(status);
+    public List<TournamentDTO> getTournamentsByStatus(Tournament.TournamentStatus status) {
+        return tournamentRepository.findByStatus(status)
+                .stream()
+                .map(tournamentMapper::toResponse)
+                .toList();
     }
 
-    public Tournament getTournamentById(Integer tournamentId) {
-        return tournamentRepository.findById(tournamentId)
+    public TournamentDTO getTournamentById(Integer tournamentId) {
+        var ts =  tournamentRepository.findById(tournamentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tournament not found with id: " + tournamentId));
+        return tournamentMapper.toResponse(ts);
     }
 
     @Transactional
-    public Tournament createTournament(CreateTournamentRequest request) {
+    public TournamentDTO createTournament(CreateTournamentRequest request) {
         if (tournamentRepository.existsByName(request.getName())) {
-            throw new com.mtg.arena.exception.TournamentException("Tournament with name '" + request.getName() + "' already exists");
+            throw new TournamentException("Cannot create a tournament with identical names");
         }
 
         Tournament tournament = Tournament.builder()
@@ -54,48 +62,6 @@ public class TournamentService {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        return tournamentRepository.save(tournament);
-    }
-
-    @Transactional
-    public TournamentRegistration registerPlayer(Integer tournamentId, TournamentRegistrationRequest request) {
-        Tournament tournament = getTournamentById(tournamentId);
-
-        if (tournament.getStatus() != Tournament.TournamentStatus.REGISTRATION_OPEN) {
-            throw new com.mtg.arena.exception.TournamentException("Tournament is not open for registration");
-        }
-
-        List<TournamentRegistration> currentRegistrations = registrationRepository
-                .findByTournamentTournamentId(tournamentId);
-        if (currentRegistrations.size() >= tournament.getMaxPlayers()) {
-            throw new com.mtg.arena.exception.TournamentException("Tournament is full");
-        }
-
-        Player player = playerRepository.findById(request.getPlayerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Player not found with id: " + request.getPlayerId()));
-
-        Deck deck = deckRepository.findById(request.getDeckId())
-                .orElseThrow(() -> new ResourceNotFoundException("Deck not found with id: " + request.getDeckId()));
-
-        if (!deck.getPlayer().getPlayerId().equals(request.getPlayerId())) {
-            throw new com.mtg.arena.exception.TournamentException("Deck does not belong to the player");
-        }
-
-        if (registrationRepository.existsByTournamentTournamentIdAndPlayerPlayerId(tournamentId, request.getPlayerId())) {
-            throw new com.mtg.arena.exception.TournamentException("Player already registered for this tournament");
-        }
-
-        TournamentRegistration registration = TournamentRegistration.builder()
-                .tournament(tournament)
-                .player(player)
-                .deck(deck)
-                .registeredAt(LocalDateTime.now())
-                .build();
-
-        return registrationRepository.save(registration);
-    }
-
-    public List<TournamentRegistration> getTournamentRegistrations(Integer tournamentId) {
-        return registrationRepository.findByTournamentTournamentId(tournamentId);
+        return tournamentMapper.toResponse(tournamentRepository.save(tournament));
     }
 }

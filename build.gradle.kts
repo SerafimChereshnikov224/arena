@@ -29,6 +29,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.postgresql:postgresql:42.7.7")
+	implementation("com.fasterxml.jackson.core:jackson-databind:2.17.2")
+	implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2")
 	compileOnly("org.projectlombok:lombok")
 	annotationProcessor("org.projectlombok:lombok")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
