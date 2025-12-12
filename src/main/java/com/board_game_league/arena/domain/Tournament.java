@@ -47,8 +47,4 @@ public class Tournament {
     public enum TournamentStatus {
         ANNOUNCED, REGISTRATION_OPEN, IN_PROGRESS, FINISHED
     }
-
-    public Integer getTournamentId() {
-        return tournamentId;
-    }
 }

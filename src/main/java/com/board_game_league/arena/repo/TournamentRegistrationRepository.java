@@ -13,7 +13,9 @@ import java.util.Optional;
 
 @Repository
 public interface TournamentRegistrationRepository extends JpaRepository<TournamentRegistration, Integer> {
-    Boolean existsByTournamentIdAndPlayerId(Integer pid, Integer tid);
+    @Query("SELECT CASE WHEN COUNT(tr) > 0 THEN true ELSE false END FROM TournamentRegistration tr WHERE tr.tournament.tournamentId = :tournamentId AND tr.player.playerId = :playerId")
+    boolean existsByTournamentIdAndPlayerId(@Param("tournamentId") Integer tournamentId, @Param("playerId") Integer playerId);
+
     @Query("SELECT tr FROM TournamentRegistration tr WHERE tr.tournament = :tournament")
     List<TournamentRegistration> findByTournament(@Param("tournament") Tournament tournament);
 }

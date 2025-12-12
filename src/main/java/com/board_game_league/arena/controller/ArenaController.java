@@ -13,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.naming.InsufficientResourcesException;
-import java.net.URI;
 import java.util.List;
 
 @RestController
@@ -73,12 +71,12 @@ public class ArenaController {
 
     //
     @GetMapping("/matches/{matchId}")
-    public ResponseEntity<List<MatchDTO>> getAllMatchesByTournament(@PathVariable Integer tId) {
-        return ResponseEntity.ok(matchService.getAllMatchesByTournament(tId));
+    public ResponseEntity<List<MatchDTO>> getAllMatchesByTournament(@PathVariable Integer matchId) {
+        return ResponseEntity.ok(matchService.getAllMatchesByTournament(matchId));
     }
 
     //
-    @GetMapping("/tournament/players")
+    @GetMapping("/tournament/players/{tId}")
     public ResponseEntity<List<PlayerDTO>> getAllPlayersByTournament(@PathVariable Integer tId) {
         return ResponseEntity.ok(playerService.getAllByTournamentId(tId));
     }

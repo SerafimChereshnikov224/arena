@@ -6,6 +6,7 @@ import com.board_game_league.arena.domain.Tournament;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
@@ -14,21 +15,22 @@ import java.time.LocalDateTime;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@Data
 public class MatchDTO {
 
     private Integer matchId;
 
-    private Tournament tournament;
+    private Integer tournamentId;
 
-    private Player player1;
+    private Integer player1Id;
 
-    private Player player2;
+    private Integer player2Id;
 
-    private Player winner;
+    private Integer winnerId;
 
-    private Deck player1Deck;
+    private Integer player1DeckId;
 
-    private Deck player2Deck;
+    private Integer player2DeckId;
 
     private Integer roundNumber;
 

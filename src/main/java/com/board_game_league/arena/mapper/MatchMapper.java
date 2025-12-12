@@ -10,11 +10,11 @@ public class MatchMapper {
 
     public MatchDTO toResponse(Match match) {
         return MatchDTO.builder()
-                .tournament(match.getTournament())
-                .player1(match.getPlayer1())
-                .player2(match.getPlayer2())
-                .player1Deck(match.getPlayer1Deck())
-                .player2Deck(match.getPlayer2Deck())
+                .tournamentId(match.getTournament().getTournamentId())
+                .player1Id(match.getPlayer1().getPlayerId())
+                .player2Id(match.getPlayer2().getPlayerId())
+                .player1DeckId(match.getPlayer1Deck().getDeckId())
+                .player2DeckId(match.getPlayer2Deck().getDeckId())
                 .roundNumber(match.getRoundNumber())
                 .matchFormat(match.getMatchFormat())
                 .playedAt(match.getPlayedAt())
